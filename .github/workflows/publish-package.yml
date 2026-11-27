@@ -1,0 +1,73 @@
+name: Publish desktop package
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published release tag (for example, v3.3.4)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: desktop-package-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6 # v1.2.4
+        with:
+          version: '1.3.0'
+      - name: Publish and pull back the release files
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo 'Expected vMAJOR.MINOR.PATCH'; exit 1; }
+          version=${TAG#v}
+          registry=ghcr.io/${GITHUB_REPOSITORY,,}
+          ref=$registry:$version
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")
+          created=$(jq -er --arg tag "$TAG" 'select(.tag_name == $tag and .draft == false and .prerelease == false) | .published_at' <<< "$release")
+          revision=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          files=(Counterframe-macOS.zip Counterframe-Windows-x64.zip Counterframe-Source.zip)
+          mkdir release && cd release
+          for file in "${files[@]}" SHA256SUMS; do
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$file"
+            digest=$(jq -er --arg file "$file" '.assets[] | select(.name == $file) | .digest' <<< "$release")
+            [[ $digest == sha256:* ]] && printf '%s  %s\n' "${digest#sha256:}" "$file" | sha256sum --check --strict || exit 1
+          done
+          sha256sum "${files[@]}" | sort > "$RUNNER_TEMP/expected-sums"
+          sort SHA256SUMS | diff -u "$RUNNER_TEMP/expected-sums" -
+
+          # A fixed timestamp makes re-running the same release produce the same manifest.
+          layout=$RUNNER_TEMP/desktop-oci:$version
+          oras push --oci-layout "$layout" --artifact-type application/vnd.counterframe.desktop.v1 \
+            --annotation "org.opencontainers.image.created=$created" \
+            --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --annotation "org.opencontainers.image.version=$version" \
+            --annotation "org.opencontainers.image.revision=$revision" \
+            Counterframe-macOS.zip:application/zip Counterframe-Windows-x64.zip:application/zip \
+            Counterframe-Source.zip:application/zip SHA256SUMS:text/plain
+          expected=$(oras resolve --oci-layout "$layout")
+          printf '%s' "$GH_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          if existing=$(oras resolve "$ref" 2> "$RUNNER_TEMP/resolve-error"); then
+            [[ $existing == "$expected" ]] || { echo "Package $ref already has a different digest"; exit 1; }
+          elif grep -Eiq 'not found|manifest unknown|name unknown|404' "$RUNNER_TEMP/resolve-error"; then
+            oras cp --from-oci-layout "$layout" "$ref"
+          else
+            cat "$RUNNER_TEMP/resolve-error" >&2; exit 1
+          fi
+          [[ $(oras resolve "$ref") == "$expected" ]]
+          oras pull "$registry@$expected" --output "$RUNNER_TEMP/pulled"
+          for file in "${files[@]}" SHA256SUMS; do cmp "$file" "$RUNNER_TEMP/pulled/$file"; done
+          printf 'Published and verified `%s@%s`\n' "$registry" "$expected" >> "$GITHUB_STEP_SUMMARY"
