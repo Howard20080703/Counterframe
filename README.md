@@ -1,62 +1,117 @@
-# Counterframe 3.3.4
+# Counterframe
 
-macOS 與 Windows 的 YouTube 訂閱數與 Instagram 追蹤數工作台。兩個平台各有自己的 OBS 網址和外觀，可同時放進同一個場景。YouTube 使用獨立的背景瀏覽器讀取 Studio，Instagram 透過 Meta 官方 API 查詢。
+**繁體中文** · [English](README.en.md)
 
-## 開始直播
+把自己頻道的 YouTube 訂閱數和 Instagram 追蹤數放進 OBS。Counterframe 在 Mac 或 Windows 上提供兩個獨立看板，每個都能選字體、做漸層、調透明度。Google 登入與雙重驗證在官方頁面完成，OBS 只需要一個本機網址。
 
-1. macOS 13 以上請開啟 **Counterframe.app**，並將 **Counterframe 背景啟動.app** 留在同一個資料夾。Windows 10／11 x64 請完整解壓縮 **Counterframe-Windows-x64.zip**，開啟 **Counterframe.exe**。
-2. 安裝 Google Chrome 或 Microsoft Edge。在「設定頻道」貼上頻道網址、中文 `@代稱` 或 UC 頻道 ID，按「儲存並連接」。工作台會在背景載入該頻道的官方即時訂閱數頁。
-3. 首次使用或登入過期時，按工作台的 Google 登入按鈕，用能管理該頻道的帳號自行完成雙重驗證。Google 帳戶選擇頁會出現在前景。完成登入後回工作台按「已登入，開始背景讀取」，工作台會正常結束專用登入視窗，並把同一份登入狀態交給背景瀏覽器。若你已自行結束專用瀏覽器，工作台也會自動接回。
-4. 桌面「看板預覽」會跟隨 Studio 的完整讀數。切換到外觀設定時仍可查看變化。來源或本機服務斷線時，預覽顯示等待狀態，OBS 看板轉為透明。若需要固定讀數，可使用「手動輸入訂閱數」。
-5. 在同機 OBS 新增「瀏覽器」來源，貼上工作台的看板網址即可。看板會讀取瀏覽器來源的寬高，在這個框內水平、垂直置中。預設沿用字級，框較小時等比例縮小，也可在「看板外觀」選擇放大填滿可用空間。改變字體、位數或來源寬高後會重新置中。若升級時 OBS 已開著舊看板，在該來源按一次「重新整理」即可載入新版。OBS 的紅框由場景中的來源尺寸與變形決定。在 OBS 拖曳或裁切來源，仍由 OBS 管理。[OBS 瀏覽器來源](https://obsproject.com/kb/browser-source)
-6. 在工作台右上角開啟「偏好設定」，選擇繁體中文或 English，並選擇淺色、深色或跟隨系統。這些選擇會保存在這台電腦。OBS 圖層的字色、背景與圖示由「看板外觀」控制。
+## 下載與開啟
 
-**下次開播**，雙擊 Mac 的 **Counterframe 背景啟動.app** 或 Windows 的 **Counterframe-Background.exe**。已儲存頻道且專用瀏覽器仍登入時，只有背景服務和隱藏的瀏覽器運作。OBS 可直接載入上次的看板網址。需要重新驗證時，請打開工作台處理。
+| 你的電腦 | 下載 | 解壓縮後 |
+| --- | --- | --- |
+| macOS 13 以上，Apple Silicon 或 Intel | [下載 macOS 版](https://github.com/Howard20080703/Counterframe/releases/latest/download/Counterframe-macOS.zip) | 雙擊 `Counterframe.app`。將 `Counterframe 背景啟動.app` 留在同一個資料夾。 |
+| Windows 10／11，x64 | [下載 Windows 版](https://github.com/Howard20080703/Counterframe/releases/latest/download/Counterframe-Windows-x64.zip) | 先將整個 ZIP 解壓縮，再雙擊 `Counterframe.exe`。 |
 
-公開的本機路徑 `/board` 專供 OBS 顯示。工作台與設定寫入只提供給桌面程式的專用工作階段。舊版曾使用的根網址 `/` 在此版本不提供控制台。啟動時會選用 5091、5092 或 5093 中可用的連接埠，並記住選擇。更新 OBS 時請以桌面工作台顯示的網址為準。
+Windows 的工作台與兩個系統的 YouTube 背景讀取都需要 Google Chrome 或 Microsoft Edge。Mac 發行檔使用 ad-hoc 簽章，Windows 執行檔尚未簽章。各版本的更新說明、原始碼 ZIP 和 SHA-256 校驗清單都放在發行頁。[所有版本](https://github.com/Howard20080703/Counterframe/releases)
 
-## 看板外觀
+如需核對下載檔，macOS 可執行 `shasum -a 256 Counterframe-macOS.zip`，Windows PowerShell 可執行 `Get-FileHash .\Counterframe-Windows-x64.zip -Algorithm SHA256`。將輸出與該版本 `SHA256SUMS` 的對應檔名比對。
 
-在工作台頂部切換 YouTube 或 Instagram，即可編輯該平台的來源與外觀。切換頁面時會暫存這個視窗中尚未套用的外觀草稿。
+![淺色工作台，左側可調整透明度與陰影，右側預覽漸層名牌上的示範數字 12,345](docs/images/workspace-zh.png)
 
-從預覽下方按「編輯標題」，可將「訂閱人數」改成自己的文字，選用獨立的本機字體及相對字級。標題可跟隨樣式、在所有樣式顯示，或隱藏。工作台會立即預覽，按「套用到看板」後 OBS 才會更新。介面語言切換時會保留你輸入的文字。
+*圖中使用手動輸入的示範數字。你可以先試做看板，再連接自己的頻道。*
 
-在「看板外觀」從清單挑選已安裝的字體。清單會顯示字體本身提供的中文名稱，並將能顯示「訂閱人數」四字的字體放在同一組。選取後可立即對照十個數字、中文樣本與看板預覽，再按「套用到看板」送到 OBS。某個字面缺字時，介面會提示哪些字要由備用字體補上。安裝新字體後，重新啟動桌面服務可更新清單。
+## 第一次使用 YouTube 訂閱數
 
-字重選單會依本機安裝的字族列出實際字面。具有可變字重軸的字體也能在支援範圍內調整。字級、描邊和框線可分別調整。數字與名牌背景可分別設定單色、雙色線性漸層、起訖色與角度。陰影深淺可從 0% 調至 100%，套用於數字與內建圖示。整體不透明度會一起調整文字、圖示與框線。使用名牌或綠幕時，也能單獨調淡底色或背景漸層，讓直播畫面透出來。可沿用內建雙人圖示、選用本機 PNG、JPEG、WebP 或隱藏圖示。
+1. 開啟工作台，選 **YouTube → 數字來源 → 設定頻道**。
+2. 貼上頻道網址、`@代稱` 或完整的 `UC` 頻道 ID，按 **儲存並連接**。中文代稱和瀏覽器複製出來的百分比編碼網址都可以，例如 `https://www.youtube.com/@範例頻道`。
+3. 首次使用或登入過期時，按 **登入 Google 帳戶**。在出現的 Google 視窗，用能管理該頻道的帳戶完成登入及雙重驗證，再回工作台按 **已登入，開始背景讀取**。
+4. 預覽出現 **Studio 即時讀數** 和完整數字後，即可加入 OBS。之後讀取在背景進行，不必分享螢幕、裁切畫面或安裝瀏覽器擴充功能。
 
-跳數可選滾動、淡入淡出或直接切換。滾動隨增減改變方向，只動畫有變化的位置；可調整時間為 100 至 1200 毫秒。動畫設定旁的試播區可檢查進位與退位，桌面主預覽會繼續顯示當下的來源讀數。「套用到看板」後，實際 OBS 來源會自動更新樣式。渲染器會尊重系統的減少動態效果設定。
+![深色工作台展開 YouTube 頻道設定，可貼上網址、代稱或頻道 ID](docs/images/source-zh.png)
 
-## Instagram 追蹤人數
+**想先試播**，可展開 **手動輸入訂閱數**，輸入 `9999` 並套用，再改成 `10000`，觀察進位、逗號和置中效果。工作台會標示手動模式。準備讀取真實數字時，回到 YouTube Studio 區連接頻道即可。
 
-1. 在工作台頂部選 **Instagram**，打開「數字來源」。選擇與權杖相符的登入方式。Instagram Login 需要專業帳號的 `instagram_business_basic` 權限。Facebook Login 需填寫 Instagram 專業帳號的數字 ID，並授權 `instagram_basic` 與 `pages_read_engagement`。[Meta Instagram Platform](https://developers.facebook.com/documentation/instagram-platform/)
-2. 將存取權杖輸入工作台的密碼欄，按「連接 Instagram」。服務讀取 Meta 回傳的完整 `followers_count`，預覽下方顯示上次成功查詢時間。同一部電腦上的工作台和 OBS 共用查詢。一般約每 20 秒查詢一次，若受限流則會延後，實際人數更新時間由 Meta 決定。[Meta IG User](https://developers.facebook.com/docs/graph-api/reference/shadow-ig-user/)
-3. 在 OBS 新增另一個瀏覽器來源，貼上 Instagram 頁面提供的網址。預設為 `http://127.0.0.1:5091/board/instagram`，YouTube 則使用 `/board`。尚未連線、讀數失效或中斷連線時，IG 看板會轉為透明。
+## 連接 Instagram 追蹤數
 
-權杖僅存在本機服務記憶體，背景服務結束後需要重新連接。舊版 IG 工具的登入屬於原瀏覽器。使用 Counterframe 時可直接在工作台完成連接。
+支援 Instagram **創作者或商業帳號**。先準備該帳號在 Meta 核發的存取權杖，切換到 **Instagram → 數字來源**，依權杖的登入方式填寫。
 
-## 資料與平台限制
+| 權杖來源 | 工作台需要的資料和權限 |
+| --- | --- |
+| Instagram Login | 存取權杖，具有 `instagram_business_basic` 權限。[Meta 設定說明](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login) |
+| Facebook Login | 存取權杖、Instagram 專業帳號的數字 ID，以及 `instagram_basic` 和 `pages_read_engagement` 權限。[Meta 設定說明](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-facebook-login) |
 
-專用瀏覽器負責保存自己的 Google 登入狀態。Counterframe 透過程序間的私有管線讀取指定頻道 Studio 即時訂閱數頁的數字，連續兩次讀值相同才更新看板。程式不讀取你日常瀏覽器的設定檔或 Cookie，也不要求螢幕錄製或輔助使用權限。如果 Studio 先顯示瀏覽器相容性提示，讀取器會核對同頻道的官方「直接前往 YouTube 工作室」連結，有此選項才會繼續。正常讀取時會執行一個獨立瀏覽器，其記憶體用量會隨網頁而變動。Studio 的版面變動可能需要更新讀取程式。[Chrome 無視窗模式](https://developer.chrome.com/docs/automation-and-testing/headless)
+按 **連接 Instagram** 後，Counterframe 會向 Meta 查詢 `followers_count`，並在工作台顯示上次成功讀取時間。一般約每 20 秒查詢一次，平台限制頻率時會延後重試。權杖只保存在服務記憶體，重新啟動服務後需要再次輸入。[Meta Instagram Platform](https://developers.facebook.com/documentation/instagram-platform/)
 
-YouTube 在創作者的 Studio 提供即時訂閱數，一次更新可能跨過多位。公開的 Data API 將訂閱總數向下截至三位有效數字。YouTube 條款限制自動化存取，本專案未取得 YouTube 書面許可，使用及公開散布時應確認適用授權。[Studio 即時訂閱數](https://support.google.com/youtube/answer/6051134?hl=zh-Hant) · [Data API 精度](https://developers.google.com/youtube/data/reference/rest/v3/channels) · [YouTube 服務條款](https://www.youtube.com/t/terms?hl=zh-TW&gl=TW)
+## 把看板加入 OBS
 
-桌面預覽及 OBS 優先使用本機字型名稱載入正確的字面。瀏覽器無法直接載入時，工作台會依字型檔的嵌入與子集標記，在本機產生只供看板顯示的字形。字體檔留在自己的電腦，發行包不會夾帶個人安裝的字體。遇到缺字或無法載入的字面，工作台會顯示說明。
+1. 在 Counterframe 選擇要顯示的平台，於預覽下方的 **OBS 瀏覽器來源** 按 **複製網址**。
+2. 在同一台電腦的 OBS，從 **來源 → ＋ → 瀏覽器** 新增來源。「本機檔案」保持未勾選，把剛剛複製的網址貼到 **網址** 欄位並確定。
+3. 在場景中拖曳來源到要顯示的位置。數字會在來源框內水平、垂直置中。從工作台的 **看板外觀 → 適應 OBS 來源尺寸** 可選擇保留設計字級，或讓看板等比放大填滿可用空間。
+4. 要同時顯示兩個平台，切換到另一個看板，再複製它的網址，另建一個瀏覽器來源。[OBS 瀏覽器來源說明](https://obsproject.com/kb/browser-source)
 
-外觀、字體與頻道捷徑存於 macOS 的 `~/Library/Application Support/Counterframe/studio-desktop-3.3/` 或 Windows 的 `%LOCALAPPDATA%\Counterframe\studio-desktop-3.3\`。首次啟動會匯入舊版已儲存的頻道、樣式與埠號。此目錄的 `browser-profile` 是專用登入資料，請勿隨開源專案分發。讀數只保存在記憶體。桌面或 OBS 仍連線時服務會繼續工作，最後一個用戶端離線約三分鐘後退出。
+| 看板 | 預設本機網址 |
+| --- | --- |
+| YouTube 訂閱數 | `http://127.0.0.1:5091/board` |
+| Instagram 追蹤數 | `http://127.0.0.1:5091/board/instagram` |
+
+如果 5091 已被占用，工作台可能選用 5092 或 5093，請以「複製網址」取得的位址為準。下次開播可直接執行 **Counterframe 背景啟動.app** 或 **Counterframe-Background.exe**。OBS 持續載入看板時可以關掉工作台。工作台和 OBS 都停止使用約三分鐘後，背景服務會自動結束。
+
+## 設計自己的看板
+
+在 **看板外觀** 編輯時，右側以目前讀數預覽。滿意後按 **套用到看板**，才會更新直播畫面。YouTube 與 Instagram 分別儲存外觀。
+
+| 想調整的項目 | 在工作台怎麼做 |
+| --- | --- |
+| 完全透明的浮字、深色名牌或綠幕框 | 從三個樣式選一個起點，再調底色、外框寬度和圖示。 |
+| 半透明底板、清晰的數字 | 選深色名牌或經典綠幕，將「看板不透明度」保留在 100%，只降低「背景不透明度」。單色和漸層背景都適用。 |
+| 數字陰影 | 在「透明與陰影」把「數字陰影深淺」設為 0% 至 100%。數字和內建雙人圖示會一起變化。 |
+| 中文標題與數字字體 | 在預覽下方按「編輯標題」輸入文字，可為標題另選字體。數字字體清單來自本機，字重選項依實際安裝的字面或可變字重範圍顯示。 |
+| 漸層、描邊與圖示 | 在「字色與描邊」或「背景、外框與圖示」選兩個顏色和方向。可使用內建雙人圖示、自己的 PNG／JPEG／WebP 圖片，或隱藏圖示。 |
+| 進位與退位動畫 | 在「數字跳轉動畫」選逐位滾動、逐位淡化或直接切換。動畫可調 100–1200 毫秒，按「試播進位與退位」可重播範例。 |
+
+工作台右上角的 **偏好設定** 可切換繁體中文、英文，以及淺色、深色或跟隨系統。這裡調整的是工作台本身的介面。
+
+## 常見問題
+
+| 遇到的情況 | 可以先做什麼 |
+| --- | --- |
+| 平常的 Chrome 已登入，工作台仍等候登入 | 在工作台按「登入 Google 帳戶」。Counterframe 使用獨立設定檔，請在這個視窗驗證，回工作台完成背景連接。 |
+| 預覽有數字，但 OBS 裡是空的 | 確認兩者在同一台電腦，從正確的平台頁重新複製網址。也檢查「看板不透明度」是否為 0%。升級後可在既有 OBS 來源按一次「重新整理」。 |
+| 改了字體或陰影，只有工作台變化 | 按「套用到看板」。若只有部分字形仍用原字體，看字體預覽的缺字提示。新安裝的字體要重新啟動服務才會列入清單。 |
+| 訂閱數直接跳過一位 | Studio 可能一次更新多位。Counterframe 會等連續兩次讀到相同的完整數字再更新。 |
+| IG 權杖失效或資料過期 | 確認權杖類型、權限與帳號 ID，再按「連接 Instagram」。遭到限流時請等候重試，失效讀數會從 OBS 看板隱藏。 |
+
+## 資料存放與平台限制
+
+Google 登入狀態由專用瀏覽器保存在這台電腦。外觀、頻道捷徑及連接埠也保存在本機。要分享設定或回報問題時，請保留 `browser-profile` 與控制金鑰在自己的電腦。工作台讀取和寫入設定需要桌面工作階段，供 OBS 使用的本機網址只顯示看板。
+
+| 系統 | 資料目錄 |
+| --- | --- |
+| macOS | `~/Library/Application Support/Counterframe/studio-desktop-3.3/` |
+| Windows | `%LOCALAPPDATA%\Counterframe\studio-desktop-3.3\` |
+
+YouTube 公開 Data API 的訂閱數只保留三位有效數字。Counterframe 的個位數來自你能管理的頻道在 Studio 顯示的讀數，更新時機取決於平台。Studio 改版也可能影響讀取。YouTube 條款限制自動化存取，本專案尚未取得 YouTube 的書面許可，使用或散布前請確認適用條款。[Studio 訂閱數說明](https://support.google.com/youtube/answer/6051134?hl=zh-Hant) · [Data API 數字精度](https://developers.google.com/youtube/data/reference/rest/v3/channels#statistics.subscriberCount) · [YouTube 服務條款](https://www.youtube.com/t/terms)
 
 ## 從原始碼建置
 
-macOS 需要 Xcode Command Line Tools、python.org universal2 Python 3.13、PyInstaller 6.22.0 與純 Python 的 fontTools 4.69.1。
+如果你要在腳本中取得特定版本的成品，可用 ORAS 從 GitHub Packages 下載同一組桌面 ZIP、原始碼和校驗清單。請在空資料夾執行 `oras pull ghcr.io/howard20080703/counterframe:3.3.4`，再解壓縮對應平台的檔案。[ORAS 下載說明](https://oras.land/docs/how_to_guides/pushing_and_pulling/)
+
+**macOS** 需要 Xcode Command Line Tools、python.org 的 universal2 Python 3.13、PyInstaller 6.22.0 和純 Python 版 fontTools 4.69.1。在專案根目錄執行以下指令可測試及建置桌面版。
 
 ```sh
 python3.13 -m venv .venv
 .venv/bin/python -m pip install pyinstaller==6.22.0
-.venv/bin/python -m pip install https://files.pythonhosted.org/packages/43/ef/3575cacafe63d7d78b639e815bb3637cd0a66c6365efc5aed636a92cdb12/fonttools-4.69.1-py3-none-any.whl#sha256=20e9dfac71694d9eeae48bb53c877bdf43b914794d69a769940728a1929cc835
+.venv/bin/python -m pip install 'https://files.pythonhosted.org/packages/43/ef/3575cacafe63d7d78b639e815bb3637cd0a66c6365efc5aed636a92cdb12/fonttools-4.69.1-py3-none-any.whl#sha256=20e9dfac71694d9eeae48bb53c877bdf43b914794d69a769940728a1929cc835'
+.venv/bin/python -B -m unittest discover -s tests
 PYTHON="$PWD/.venv/bin/python" desktop/macos/build.sh
 open release/3.3.4/Counterframe.app
 ```
 
-Windows 版可用 Python 3、Zig 0.14.1 與 curl 建置。執行 `python3 -B desktop/windows/build.py`，腳本會核對 Windows 可攜式 Python 與 fontTools 的 SHA-256、編譯啟動器，並封裝執行環境。在已安裝 fontTools 的 Python 環境中，服務測試可執行 `python3 -B -m unittest discover -s tests`。單獨執行 `counter.py` 只會啟動本機服務。Mac 發行包使用 ad-hoc 簽章，Windows 執行檔未簽章。
+**Windows x64 發行包** 使用 Python 3、Zig 0.14.1 和 curl 建置。建置腳本會驗證 Windows 可攜式 Python 和 fontTools 下載檔的 SHA-256。
 
-Counterframe 程式與內建雙人圖示採 MIT 授權。第三方執行環境、商標和使用者的字型及圖片各依其授權條款。[MIT 授權](LICENSE)
+```sh
+python3 -B desktop/windows/build.py
+```
+
+## 授權
+
+Counterframe 的程式與內建雙人圖示採 MIT 授權。隨附的 Python 執行環境、第三方元件、商標及自行選用的字型和圖片各依其授權條款。[MIT 授權全文](LICENSE)
