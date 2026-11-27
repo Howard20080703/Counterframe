@@ -1,0 +1,6 @@
+#define CF_DIALOG 100
+#define CF_STATUS 101
+#define CF_CONTROL 102
+#define CF_BOARD 104
+#define CF_ADDRESS 105
+#define CF_ADDRESS_LABEL 106

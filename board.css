@@ -1,0 +1,59 @@
+.web-output, .web-output body { margin: 0; background: transparent; overflow: hidden; }
+.web-output #board {
+  position: fixed; top: 50%; left: 50%; width: max-content;
+  transform: translate(-50%, -50%) scale(var(--output-scale, 1));
+  transform-origin: center;
+}
+[hidden] { display: none !important; }
+.counter-card {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: .18em;
+  padding: .06em .18em;
+  color: white;
+  background-color: green;
+  border: 20px solid DimGrey;
+  font: 700 72px/1.15 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.counter-card[data-layout="float"] { padding: .12em; }
+.counter-card .counter-digits, .counter-card .counter-people {
+  filter: var(--digit-shadow, none);
+}
+.counter-card[data-layout="plate"] { border-radius: .2em; padding: .22em .33em; gap: .23em; }
+.counter-type { display: grid; }
+.counter-label { display: block; color: inherit; font-size: .21em; line-height: 1.35; }
+.counter-people { display: block; width: .52em; height: .52em; flex: none; }
+.counter-image { width: auto; height: .8em; max-width: 1.6em; object-fit: contain; }
+.counter-card[data-layout="plate"] .counter-image { height: .84em; width: .84em; border-radius: 50%; object-fit: cover; }
+.counter-digits {
+  position: relative; display: inline-flex; justify-self: start; align-items: center;
+  font-variant-numeric: tabular-nums lining-nums; font-kerning: none;
+  --entrance: 100%; --exit: -100%; --delay: 0ms;
+}
+.counter-digits[data-direction="down"] { --entrance: -100%; --exit: 100%; }
+.count-slot { display: inline-grid; align-items: center; text-align: center; }
+.counter-digits[data-motion="roll"] .count-slot:has(.arriving) { overflow: hidden; overflow: visible clip; }
+.count-face { grid-area: 1 / 1; -webkit-text-stroke: var(--stroke, 0) var(--stroke-color); paint-order: stroke fill; }
+.counter-digits[data-fill="gradient"] .count-face {
+  background-image: var(--ink-gradient);
+  background-size: var(--run-width) 100%; background-position: var(--ink-x) 0;
+  background-clip: text; -webkit-background-clip: text; color: transparent;
+}
+.count-face.leaving, .count-face.arriving {
+  animation-duration: var(--duration); animation-timing-function: cubic-bezier(.22,.67,.24,1);
+  animation-delay: var(--delay); animation-fill-mode: both;
+}
+[data-motion="roll"] .leaving { animation-name: roll-out; }
+[data-motion="roll"] .arriving { animation-name: roll-in; }
+[data-motion="fade"] .leaving { animation-name: fade-out; }
+[data-motion="fade"] .arriving { animation-name: fade-in; }
+@keyframes roll-out { to { transform: translateY(var(--exit)); } }
+@keyframes roll-in { from { transform: translateY(var(--entrance)); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .count-face.leaving { display: none; }
+  .count-face.arriving { animation: none; }
+}

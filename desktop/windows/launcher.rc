@@ -1,0 +1,17 @@
+#include <winresrc.h>
+#include "resource.h"
+
+#pragma code_page(65001)
+CF_DIALOG DIALOGEX 0, 0, 304, 127
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "Counterframe"
+FONT 9, "Microsoft JhengHei UI"
+BEGIN
+    LTEXT "正在啟動本機服務…", CF_STATUS, 12, 9, 280, 23
+    DEFPUSHBUTTON "桌面工作台 (&C)", CF_CONTROL, 12, 36, 135, 20, WS_DISABLED
+    PUSHBUTTON "預覽看板 (&B)", CF_BOARD, 157, 36, 135, 20, WS_DISABLED
+    LTEXT "OBS 瀏覽器來源網址", CF_ADDRESS_LABEL, 12, 66, 165, 10
+    EDITTEXT CF_ADDRESS, 12, 78, 280, 15, ES_READONLY | ES_AUTOHSCROLL
+    PUSHBUTTON "關閉 (&X)", IDCANCEL, 218, 101, 74, 17
+END
+1 ICON "../counterframe.ico"

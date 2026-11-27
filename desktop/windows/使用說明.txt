@@ -1,0 +1,23 @@
+Counterframe 3.3.4 · Windows 10 / 11 x64
+
+1. 將整個 ZIP 解壓縮，雙擊 Counterframe.exe。電腦需已安裝 Google Chrome 或 Microsoft Edge。
+2. 在工作台儲存頻道連結、@帳號或 UC 頻道 ID。Counterframe 會用專用瀏覽器設定檔，在背景載入 YouTube Studio。
+3. 首次使用或登入到期時，在工作台開啟 Google 登入。完成登入和雙重驗證後，回工作台按「已登入，開始背景讀取」。若工作台提示無法關閉專用登入視窗，請手動關閉該視窗。
+4. 在工作台右上角開啟「偏好設定」，選擇繁體中文、英文或跟隨系統，以及淺色或深色模式。在預覽下方按「編輯標題」可輸入自己的文字、指定標題字體或隱藏標題。在「看板外觀」調整陰影深淺、整體不透明度，也可單獨調整名牌或綠幕底色的不透明度。按「套用到看板」同步至 OBS。
+5. 在 OBS 新增瀏覽器來源，貼上工作台顯示的網址。看板會在來源畫布中置中；可保留設計字級，或讓整個看板等比填滿來源。
+6. 之後可雙擊 Counterframe-Background.exe 啟動背景服務，需要預覽或變更設定時再開啟工作台。
+7. 在頂部切換 Instagram，選好權杖類型並連接專業帳號。將該頁的 /board/instagram 網址加入第二個 OBS 來源，即可同時顯示兩個平台。Instagram 權杖僅用於本次服務連線。
+
+English
+
+1. Extract the entire ZIP and open Counterframe.exe. Google Chrome or Microsoft Edge must be installed.
+2. Save your channel URL, @handle or UC channel ID in the workspace. Counterframe loads YouTube Studio in the background with its own browser profile.
+3. When prompted, use the Google sign-in button. Finish sign-in and two-step verification, return to the workspace, and select “I’m signed in — start reading”. If prompted, close the dedicated sign-in window manually.
+4. Open Preferences at the top right of the workspace to choose the language and theme. Choose Edit title below the preview to enter text, select a title font, or hide the title. In Appearance, adjust shadow strength and overall opacity. The plate and green-screen presets also have a separate background opacity control. Choose Apply to board to update OBS.
+5. In OBS, add a Browser source and paste the URL shown in Counterframe. The board stays centered in the source. Choose a fixed design size that scales down when needed or scale to fit the source in either direction.
+6. On subsequent launches, open Counterframe-Background.exe to run the reader in the background. Open Counterframe.exe to adjust settings or preview the count.
+7. Select Instagram, choose the matching token type, and connect your professional account. Copy its /board/instagram URL into a second OBS browser source to show both platforms. Enter the token again after the background service quits.
+
+Counterframe 自有程式採 MIT 授權，詳見 LICENSE。套件內含官方可攜式 Python 3.13.17 與 fontTools 4.69.1。Python 與 Microsoft 可散布元件的授權及散布限制見 runtime/LICENSE.txt。fontTools 授權見 fontTools-LICENSE.txt 與 fontTools-LICENSE.external.txt。
+
+Counterframe is MIT licensed. See LICENSE. This build includes Python 3.13.17 and fontTools 4.69.1. For runtime license terms, see runtime/LICENSE.txt, fontTools-LICENSE.txt and fontTools-LICENSE.external.txt.

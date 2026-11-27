@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Counterframe · 直播工作台</title>
+<link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="studio.css">
+<script defer src="board-view.js"></script>
+<script defer src="studio-links.js"></script>
+<script defer src="studio-locale.js"></script>
+<script defer src="/instagram-workspace.js"></script>
+<script defer src="settings.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4-8.4a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/><rect x="3" y="8" width="13" height="13" rx="2"/></symbol>
+  <symbol id="launch" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-10 10m0-9H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="screen" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M9 21h6m-3-3v3"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="m9.5 3-.6 2.3-1.6.9L5 5.6 2.8 9.4l1.7 1.7v1.8l-1.7 1.7L5 18.4l2.3-.6 1.6.9.6 2.3h5l.6-2.3 1.6-.9 2.3.6 2.2-3.8-1.7-1.7v-1.8l1.7-1.7L19 5.6l-2.3.6-1.6-.9-.6-2.3z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.4 14A8.6 8.6 0 0 1 10 3.6 8.8 8.8 0 1 0 20.4 14Z"/></symbol>
+</svg>
+<header class="brandbar"><div class="bar-inner">
+  <div class="brand"><img class="mark" width="28" height="28" src="/brand.svg" alt="">Counterframe</div>
+  <span class="state" id="serviceStatus" role="status">正在連線本機</span>
+  <button type="button" id="openPrefs" aria-haspopup="dialog" aria-controls="prefsPanel" aria-label="偏好設定" title="偏好設定"><svg class="ui-icon" aria-hidden="true"><use href="#gear"/></svg><span>偏好設定</span></button>
+</div></header>
+<main>
+  <div class="workspace-heading"><h1>直播工作台</h1>
+    <nav class="board-switch" aria-label="選擇看板"><a href="/desktop" id="youtubeBoardLink" aria-current="page">YouTube</a><a href="/desktop?board=instagram" id="instagramBoardLink">Instagram</a></nav>
+  </div>
+  <div id="offline" hidden>請從桌面程式開啟工作台。</div>
+  <p id="switchStatus" class="feedback" role="status"></p>
+  <div class="workbench">
+    <section class="editor" aria-label="工作台設定">
+      <div class="editor-tabs" role="tablist" aria-label="設定">
+        <button id="sourceTab" role="tab" aria-selected="true" aria-controls="sources"><svg class="ui-icon" aria-hidden="true"><use href="#signal"/></svg><span>數字來源</span></button>
+        <button id="styleTab" role="tab" aria-selected="false" aria-controls="stylePanel" tabindex="-1"><svg class="ui-icon" aria-hidden="true"><use href="#sliders"/></svg><span>看板外觀</span></button>
+      </div>
+      <div class="panel-body" role="tabpanel" aria-labelledby="sourceTab" id="sources">
+        <div id="youtubeControls">
+        <h2>YouTube Studio</h2>
+        <p class="hint source-intro">儲存頻道後，Counterframe 會在背景開啟 Studio 並讀取訂閱數。首次使用請登入可管理該頻道的 Google 帳戶。</p>
+        <p id="studioCurrent" class="channel-name" hidden></p>
+        <div class="actions">
+          <button id="connectStudio" class="primary" type="button">設定 YouTube 頻道</button>
+          <button id="signInStudio" type="button" hidden>登入 Google 帳戶</button>
+          <button id="finishSignIn" class="primary" type="button" hidden>已登入，開始背景讀取</button>
+          <button id="disconnectStudio" type="button" hidden>停止讀取</button>
+        </div>
+        <p id="directStatus" class="feedback" role="status"></p>
+        <details id="studioShortcut"><summary>設定頻道</summary>
+          <form id="studioChannelForm">
+            <label for="studioChannel">YouTube 頻道網址、@代稱或頻道 ID</label>
+            <input id="studioChannel" type="text" maxlength="2048" placeholder="youtube.com/@頻道名稱" spellcheck="false" autocomplete="off" required>
+            <div class="actions"><button id="saveStudio" type="submit">儲存並連接</button><button type="button" id="forgetStudio" hidden>清除頻道</button><button type="button" id="reloadShortcut" hidden>載入最新頻道</button></div>
+            <p class="feedback" id="studioShortcutStatus" role="status"></p>
+          </form>
+        </details>
+        <details><summary>手動輸入訂閱數</summary>
+          <form id="manualForm">
+            <label for="manualCount">完整訂閱數</label><input id="manualCount" type="text" inputmode="numeric" autocomplete="off" placeholder="例如 10,362" maxlength="100" required>
+            <div class="actions"><button id="startStudio" type="submit">套用手動數字</button><button id="stopStudio" type="button" hidden>隱藏數字</button></div>
+            <p id="studioStatus" class="feedback" role="status"></p>
+          </form>
+        </details>
+        </div>
+        <div id="instagramControls" hidden>
+          <h2>Instagram</h2>
+          <p class="hint source-intro">使用 Instagram 創作者或商業帳號的 Meta 存取權杖，讀取完整追蹤人數。</p>
+          <p id="igAccount" class="channel-name" hidden></p>
+          <p id="igStatus" class="feedback" role="status"></p>
+          <form id="igForm" autocomplete="off">
+            <fieldset id="igFields" disabled>
+              <label>權杖來源<select id="igProvider"><option value="instagram">Instagram Login</option><option value="facebook">Facebook Login</option></select></label>
+              <p id="igPermission" class="hint"></p>
+              <label id="igIdRow" hidden>Instagram 專業帳號 ID<input id="igAccountId" inputmode="numeric" pattern="[0-9]+" maxlength="32" disabled></label>
+              <label>Meta 存取權杖<input id="igToken" type="password" maxlength="2048" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+              <p class="hint">權杖只用於本次連線。背景服務結束後需重新輸入。</p>
+              <button id="igConnect" type="submit" class="primary">連接 Instagram</button>
+              <a class="ig-help" href="https://developers.facebook.com/documentation/instagram-platform/" target="_blank" rel="noopener noreferrer">Meta 官方設定說明</a>
+            </fieldset>
+          </form>
+          <div class="actions"><button id="igDisconnect" type="button" hidden>中斷 Instagram 連線</button></div>
+          <p id="igError" class="feedback" role="status"></p>
+        </div>
+      </div>
+      <div id="stylePanel" class="panel-body" role="tabpanel" aria-labelledby="styleTab" hidden>
+        <form id="styleForm">
+          <fieldset class="templates"><legend>看板樣式</legend>
+            <label><input type="radio" name="template" value="float" checked><span class="tile tile-float">123</span>透明浮字</label>
+            <label><input type="radio" name="template" value="plate"><span class="tile tile-plate">123</span>深色名牌</label>
+            <label><input type="radio" name="template" value="classic"><span class="tile tile-classic">123</span>經典綠幕</label>
+          </fieldset>
+          <fieldset class="style-section effects"><legend>透明與陰影</legend>
+            <div class="effect-control">
+              <div><label for="opacity">看板不透明度</label><output id="opacityValue" for="opacity" aria-hidden="true">100%</output></div>
+              <input type="range" id="opacity" min="0" max="100" value="100">
+            </div>
+            <div class="effect-control" data-for="background" hidden>
+              <div><label for="paperOpacity">背景不透明度</label><output id="paperOpacityValue" for="paperOpacity" aria-hidden="true">100%</output></div>
+              <input type="range" id="paperOpacity" min="0" max="100" value="100">
+            </div>
+            <div class="effect-control">
+              <div><label for="shadowStrength">數字陰影深淺</label><output id="shadowStrengthValue" for="shadowStrength" aria-hidden="true">100%</output></div>
+              <input type="range" id="shadowStrength" min="0" max="100" value="100">
+            </div>
+          </fieldset>
+          <fieldset class="style-section"><legend>看板標題</legend>
+            <div class="style-grid">
+              <label class="full">標題文字<input id="titleText" type="text" value="訂閱人數" maxlength="160" autocomplete="off"></label>
+              <label>標題顯示<select id="titleMode"><option value="auto">跟隨樣式（僅深色名牌）</option><option value="show">所有樣式都顯示</option><option value="hide">隱藏標題</option></select></label>
+              <label>相對字級（%）<input id="titleScale" type="number" min="10" max="100" value="21" required></label>
+              <label class="full">標題字體<select id="titleFont"><option value="">跟隨數字字體</option></select></label>
+              <p class="hint full" id="titleFontStatus" role="status" hidden></p>
+              <p class="hint full" id="titleHiddenNote" hidden>標題目前已隱藏。選「所有樣式都顯示」即可預覽。</p>
+            </div>
+          </fieldset>
+          <fieldset class="style-section"><legend>數字</legend>
+            <div class="style-grid">
+              <label class="full">本機字體<select id="studioFont" aria-describedby="fontCoverage"><option value="">系統預設字體</option></select></label>
+              <div class="full font-proof">
+                <div id="fontSample" aria-label="字體預覽"><span>0123456789</span><span>訂閱人數</span></div>
+                <p class="hint" id="fontCoverage" role="status"></p>
+              </div>
+              <label>字級（px）<input type="number" id="height" value="72" min="16" max="400" required></label>
+              <label id="weightFaceField" hidden>字重與字樣<select id="weight"></select></label>
+              <label id="weightAxisField"><span><span id="weightAxisLabel">字重</span><span id="axisRange"></span></span><input id="axisWeight" type="number" min="1" max="1000" step="1" value="700" list="namedWeights" required><datalist id="namedWeights"></datalist></label>
+              <label class="full">適應 OBS 來源尺寸<select id="fitMode"><option value="shrink">保留字級，超出時縮小</option><option value="contain">等比填滿來源</option></select></label>
+              <p class="hint full" id="fitNote">看板會在 OBS 來源內水平與垂直置中。</p>
+            </div>
+          </fieldset>
+          <details class="style-options"><summary>字色與描邊</summary>
+            <div class="style-grid">
+              <label>文字填色<select id="inkFill"><option value="solid">單色</option><option value="gradient">雙色漸層</option></select></label>
+              <label>字色<input type="color" id="ink" value="#ffffff"></label>
+              <label data-for="inkGradient" hidden>漸層終點色<input type="color" id="inkEnd" value="#80e8c5"></label>
+              <label data-for="inkGradient" hidden>漸層方向（°）<input type="number" id="inkAngle" value="90" min="0" max="360" required></label>
+              <label>描邊（px）<input type="number" id="outline" value="0" min="0" max="8" required></label>
+              <label>描邊色<input type="color" id="outlineColor" value="#183833"></label>
+            </div>
+          </details>
+          <details class="style-options"><summary>背景、外框與圖示</summary>
+            <div class="style-grid">
+              <label data-for="background" hidden>背景填色<select id="paperFill"><option value="solid">單色</option><option value="gradient">雙色漸層</option></select></label>
+              <label data-for="background" hidden>底色<input type="color" id="paper" value="#008000"></label>
+              <label data-for="paperGradient" hidden>漸層終點色<input type="color" id="paperEnd" value="#193c56"></label>
+              <label data-for="paperGradient" hidden>漸層方向（°）<input type="number" id="paperAngle" value="90" min="0" max="360" required></label>
+              <p class="hint full" id="transparentNote">透明浮字保留背景透明。可切換名牌或綠幕來設定底色。</p>
+              <label>框寬（px）<input type="number" id="border" value="0" min="0" max="96" required></label>
+              <label>框色<input type="color" id="borderColor" value="#696969"></label>
+              <label class="full">訂閱者圖示<select id="iconMode"><option value="people">內建雙人圖示</option><option value="custom">自選圖片</option><option value="none">無圖示</option></select></label>
+              <label class="full" id="iconUpload" hidden>圖示檔案（PNG、JPEG、WebP，最大 256 KiB）<input id="icon" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            </div>
+          </details>
+          <details class="style-options"><summary>數字跳轉動畫</summary>
+            <div class="style-grid">
+              <label>數字變動時<select id="motion"><option value="roll">逐位滾動</option><option value="fade">逐位淡化</option><option value="none">直接切換</option></select></label>
+              <label>時長（毫秒）<input type="number" id="duration" value="450" min="100" max="1200" required></label>
+            </div>
+            <div class="motion-audition"><button id="replayMotion" type="button">試播進位與退位</button><span class="hint">9,999 ↔ 10,000</span></div>
+            <div id="motionStage" class="viewport" aria-label="動畫樣本" hidden><div id="motionBoard"></div></div>
+          </details>
+          <div class="actions"><button id="apply" type="submit" class="primary">套用到看板</button><button id="reloadStyle" type="button" hidden>載入最新外觀</button><span id="dirtyStatus" class="hint"></span></div>
+          <p id="fontStatus" class="feedback" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <div class="output-column">
+      <section aria-labelledby="previewTitle" class="preview">
+        <div class="preview-head"><h2 id="previewTitle">看板預覽</h2><span id="previewBadge" class="state" role="status">連線中</span></div>
+        <div class="viewport" id="viewport"><div id="previewBoard" hidden></div><p id="previewEmpty">正在連接本機服務…</p></div>
+        <div class="preview-foot"><span id="previewNote"></span><div class="preview-tools"><span id="previewSize">72 px</span><button type="button" id="editTitle" aria-controls="stylePanel">編輯標題</button></div></div>
+      </section>
+      <details id="obsSetup" class="obs" open>
+        <summary><h2 id="obsTitle"><svg class="ui-icon" aria-hidden="true"><use href="#screen"/></svg>OBS 瀏覽器來源</h2></summary>
+        <p class="hint">在 OBS 新增「瀏覽器」來源並貼上網址。尺寸可沿用目前設定，看板會配合來源範圍等比例顯示。OBS 持續載入看板時，可關閉 Counterframe 工作台。</p>
+        <p id="portNotice" class="hint" hidden></p>
+        <div class="url-row"><input id="boardURL" aria-label="OBS 瀏覽器來源網址" readonly><button type="button" id="copyURL"><svg class="ui-icon small"><use href="#copy"/></svg>複製網址</button></div>
+        <div class="obs-foot"><a id="openBoard" href="/board" target="_blank" rel="noopener">開啟看板 <svg class="ui-icon small"><use href="#launch"/></svg></a><span class="feedback" id="copyStatus" role="status"></span></div>
+      </details>
+    </div>
+  </div>
+</main>
+<dialog id="prefsPanel" aria-labelledby="prefsTitle">
+  <div class="prefs-heading">
+    <h2 id="prefsTitle">偏好設定</h2>
+    <button id="closePrefs" type="button" aria-label="關閉偏好設定" title="關閉偏好設定" autofocus><svg class="ui-icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <fieldset id="interfacePrefs" disabled>
+    <fieldset class="theme-choice" aria-describedby="themeScope">
+      <legend>工作台外觀</legend>
+      <div class="theme-options">
+        <label><input type="radio" name="deskTheme" value="system" checked><span class="theme-sample" aria-hidden="true"><svg class="ui-icon"><use href="#screen"/></svg></span><span>跟隨系統</span></label>
+        <label><input type="radio" name="deskTheme" value="light"><span class="theme-sample" aria-hidden="true"><svg class="ui-icon"><use href="#sun"/></svg></span><span>淺色</span></label>
+        <label><input type="radio" name="deskTheme" value="dark"><span class="theme-sample" aria-hidden="true"><svg class="ui-icon"><use href="#moon"/></svg></span><span>深色</span></label>
+      </div>
+      <p class="hint" id="themeScope">工作台配色只套用在這個視窗。</p>
+    </fieldset>
+    <div class="language-choice">
+      <label for="deskLanguage">介面語言</label>
+      <select id="deskLanguage"><option value="system">跟隨系統</option><option lang="zh-Hant" value="zh-Hant">繁體中文</option><option lang="en" value="en">English</option></select>
+      <p class="hint">語言和外觀會自動儲存在這台電腦。</p>
+    </div>
+  </fieldset>
+  <p class="feedback" id="prefsStatus" role="status"></p>
+</dialog>
+</body>
+</html>
